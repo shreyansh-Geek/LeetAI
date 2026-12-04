@@ -4,6 +4,8 @@ pydantic
 requests
 isodate
 python-dotenv
+qdrant-client
+youtube-transcript-api
 
 # LangChain + Google Gemini
 langchain-core
@@ -19,3 +21,5 @@ bcrypt
 passlib[bcrypt]
 pyjwt
 python-multipart
+
+
