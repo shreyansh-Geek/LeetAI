@@ -1,31 +1,68 @@
 "use client";
 
+import { useState } from "react";
 import { useCourseStore } from "../../store/useCourseStore";
-import { ChevronDown, ChevronUp, PlayCircle } from "lucide-react";
+import { useCourseBuildStore } from "../../store/useCourseBuildStore";
+import { updateModuleProgress } from "../../utils/api";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  PlayCircle,
+} from "lucide-react";
 import { CourseModule } from "../../types/module";
 import { ModuleVideoList } from "./ModuleVideoList";
+import { StudyMaterialsPanel } from "./StudyMaterialsPanel";
 import { motion, AnimatePresence } from "framer-motion";
 import { fadeSlide } from "../animations/fadeSlide";
 
 interface ModuleCardProps {
+  courseId?: string;
   module: CourseModule;
   index: number;
-  forceOpen?: boolean; // auto-open when active
+  forceOpen?: boolean;
 }
 
-export function ModuleCard({ module, index, forceOpen }: ModuleCardProps) {
+export function ModuleCard({
+  courseId,
+  module,
+  index,
+  forceOpen,
+}: ModuleCardProps) {
   const { activeModuleIndex, setActiveModule } = useCourseStore();
+  const storeCourseId = useCourseBuildStore((s) => s.course?.id);
+  const setModuleCompleted = useCourseBuildStore((s) => s.setModuleCompleted);
+  const resolvedCourseId = courseId || storeCourseId;
 
-  const isActive = activeModuleIndex === index - 1;
+  const [savingProgress, setSavingProgress] = useState(false);
+
+  const moduleIdx = index - 1;
+  const isActive = activeModuleIndex === moduleIdx;
   const open = forceOpen || isActive;
+  const completed = Boolean(module.completed);
+
+  async function handleToggleComplete(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!resolvedCourseId || savingProgress) return;
+    const next = !completed;
+    setSavingProgress(true);
+    setModuleCompleted(moduleIdx, next);
+    try {
+      await updateModuleProgress(resolvedCourseId, moduleIdx, next);
+    } catch {
+      setModuleCompleted(moduleIdx, completed);
+    } finally {
+      setSavingProgress(false);
+    }
+  }
 
   return (
     <div className="bg-[#111] border border-[#1f1f1f] rounded-xl p-5 shadow-md transition hover:border-[#24CFA6]/40">
-
       {/* HEADER */}
       <div
-        className="flex justify-between items-center cursor-pointer"
-        onClick={() => setActiveModule(index - 1)}
+        className="flex justify-between items-start gap-3 cursor-pointer"
+        onClick={() => setActiveModule(moduleIdx)}
       >
         <div>
           <h3 className="text-lg font-semibold text-white">
@@ -34,11 +71,33 @@ export function ModuleCard({ module, index, forceOpen }: ModuleCardProps) {
           <p className="text-sm text-gray-400 mt-1">{module.duration}</p>
         </div>
 
-        {open ? (
-          <ChevronUp className="text-gray-300" />
-        ) : (
-          <ChevronDown className="text-gray-300" />
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {resolvedCourseId && (
+            <button
+              type="button"
+              onClick={handleToggleComplete}
+              disabled={savingProgress}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                completed
+                  ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-300"
+                  : "bg-[#161616] border-[#262626] text-gray-300 hover:border-[#24CFA6]/40 hover:text-white"
+              }`}
+            >
+              {completed ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              ) : (
+                <Circle className="w-3.5 h-3.5 text-gray-400" />
+              )}
+              {completed ? "Completed" : "Mark Complete"}
+            </button>
+          )}
+
+          {open ? (
+            <ChevronUp className="text-gray-300" />
+          ) : (
+            <ChevronDown className="text-gray-300" />
+          )}
+        </div>
       </div>
 
       {/* DESCRIPTION */}
@@ -48,7 +107,9 @@ export function ModuleCard({ module, index, forceOpen }: ModuleCardProps) {
 
       {/* OUTCOMES */}
       <ul className="mt-3 text-gray-400 text-sm list-disc list-inside space-y-1">
-        {module.outcomes?.map((o, i) => <li key={i}>{o}</li>)}
+        {module.outcomes?.map((o, i) => (
+          <li key={i}>{o}</li>
+        ))}
       </ul>
 
       {/* EXPAND SECTION */}
@@ -69,6 +130,13 @@ export function ModuleCard({ module, index, forceOpen }: ModuleCardProps) {
             </h4>
 
             <ModuleVideoList videos={module.videos} />
+
+            <StudyMaterialsPanel
+              key={`${resolvedCourseId}-${moduleIdx}`}
+              courseId={resolvedCourseId}
+              moduleIndex={moduleIdx}
+              materials={module.materials}
+            />
 
             <motion.div layout transition={{ duration: 0.3 }} />
           </motion.div>

@@ -7,19 +7,42 @@ import { CourseLayout } from "./components/CourseLayout";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 export default function CoursePage() {
-  useRequireAuth();
+  const { token, hydrated: authHydrated } = useRequireAuth();
   const router = useRouter();
-  const { status } = useCourseBuildStore();
+  const { status, course, hydrated: courseHydrated, loadCourseById } =
+    useCourseBuildStore();
 
   useEffect(() => {
-    // If nothing is happening (no build started), send them back to chat
+    if (!authHydrated || !courseHydrated || !token) return;
+
+    const urlId =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("id")
+        : null;
+
+    if (urlId) {
+      const isBuilding =
+        status === "loading" ||
+        status === "planning" ||
+        status === "planning_complete" ||
+        status === "youtube" ||
+        status === "youtube_complete" ||
+        status === "ranking" ||
+        status === "finalizing" ||
+        status === "indexing";
+
+      if ((!course || course.id !== urlId) && !isBuilding) {
+        loadCourseById(urlId);
+      }
+      return;
+    }
+
     if (status === "idle") {
       router.replace("/chat");
     }
-  }, [status, router]);
+  }, [authHydrated, courseHydrated, token, status, course, loadCourseById, router]);
 
-  if (status === "idle") {
-    // brief blank while redirecting
+  if (!authHydrated || !courseHydrated) {
     return null;
   }
 

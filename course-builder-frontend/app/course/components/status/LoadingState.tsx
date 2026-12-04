@@ -25,14 +25,22 @@ const stepList = [
     title: "Finalizing course",
     desc: "Polishing the roadmap and assembling results…",
   },
+  {
+    key: "indexing",
+    title: "Indexing for AI Tutor",
+    desc: "Embedding video transcripts into Qdrant Cloud…",
+  },
 ];
 
 // Map steps → progress ranges for smooth animation
 const progressRanges: Record<string, [number, number]> = {
-  planning: [0, 25],
-  youtube: [25, 55],
-  ranking: [55, 80],
-  finalizing: [80, 95],
+  planning: [0, 20],
+  planning_complete: [20, 25],
+  youtube: [25, 50],
+  youtube_complete: [50, 55],
+  ranking: [55, 70],
+  finalizing: [70, 88],
+  indexing: [88, 97],
   success: [100, 100],
 };
 
@@ -41,9 +49,15 @@ export function LoadingState() {
   const [smooth, setSmooth] = useState(0);
 
   // map SSE step → correct index
-  const stepIndex = useMemo(() => {
-    return Math.max(0, stepList.findIndex((s) => s.key === status));
-  }, [status]);
+  const normalizedStatus =
+  status === "planning_complete"
+    ? "planning"
+    : status === "youtube_complete"
+    ? "youtube"
+    : status;
+const stepIndex = useMemo(() => {
+  return Math.max(0, stepList.findIndex((s) => s.key === normalizedStatus));
+}, [normalizedStatus]);
 
   // animate progress continuously inside step range
   useEffect(() => {

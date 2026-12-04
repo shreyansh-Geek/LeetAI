@@ -19,6 +19,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from app.ai.llm import chat_llm
 from app.ai.prompt_system import SYSTEM_PROMPT
 from app.core.security import get_current_user
+from app.ai.parsers import extract_json_block
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
@@ -99,8 +100,8 @@ def chat_endpoint(req: ChatRequest, current_user: dict = Depends(get_current_use
 
         # Strict JSON parse
         try:
-            data = json.loads(raw)
-        except json.JSONDecodeError as err:
+            data = extract_json_block(raw)
+        except Exception as err:
             logger.warning("JSON parse failed (%s), returning raw as reply", err)
             data = {
                 "reply": raw,

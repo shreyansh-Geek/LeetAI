@@ -1,13 +1,33 @@
 // app/chat/components/chat/ChatLayout.tsx
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { BookOpen, LogOut, RotateCcw } from "lucide-react";
+
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
 import { useChatStore } from "../../store/useChatStore";
+import { useProfileStore } from "../../store/useProfileStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import FinalConfirmationCard from "../cards/FinalConfirmationCard";
 
 export default function ChatLayout() {
+  const router = useRouter();
   const showFinalModal = useChatStore((s) => s.showFinalModal);
+  const resetChat = useChatStore((s) => s.resetChat);
+  const resetProfile = useProfileStore((s) => s.reset);
+  const logout = useAuthStore((s) => s.logout);
+
+  function handleReset() {
+    resetChat();
+    resetProfile();
+  }
+
+  function handleLogout() {
+    logout();
+    router.replace("/login");
+  }
 
   return (
     <div
@@ -27,7 +47,7 @@ export default function ChatLayout() {
         }}
       />
 
-      {/* LEFT MID-SIDE ASSISTANT MINT GLOW (NEW) */}
+      {/* LEFT MID-SIDE ASSISTANT MINT GLOW */}
       <div
         className="pointer-events-none absolute left-[-120px] top-[260px] w-[420px] h-[420px] opacity-[0.22]"
         style={{
@@ -48,19 +68,53 @@ export default function ChatLayout() {
 
       {/* HEADER */}
       <header
-        className="z-10 border-b border-white/10 px-6 py-5 text-center md:px-10"
+        className="z-10 border-b border-white/10 px-6 py-4 md:px-10"
         style={{
           backdropFilter: "blur(18px)",
           background: "rgba(0,0,0,0.45)",
         }}
       >
-        <h1 className="text-2xl font-semibold tracking-tight">
-          LeetAI · Course Architect
-        </h1>
-        <p className="mt-1 text-xs text-slate-300">
-          Conversational onboarding → Structured profile →{" "}
-          <span className="text-[#24CFA6]">Personalized roadmap</span>
-        </p>
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
+          <div className="text-left">
+            <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
+              LeetAI · Course Architect
+            </h1>
+            <p className="mt-0.5 text-xs text-slate-300">
+              Conversational onboarding → Structured profile →{" "}
+              <span className="text-[#24CFA6]">Personalized roadmap</span>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/my-courses"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#24CFA6]/40 hover:text-[#24CFA6] transition"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">My Courses</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-white/25 hover:text-white transition"
+              title="Start a fresh chat"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Reset</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-red-500/40 hover:text-red-400 transition"
+              title="Log out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </div>
       </header>
 
       {/* MAIN CHAT AREA */}
