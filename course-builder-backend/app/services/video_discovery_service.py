@@ -1,4 +1,3 @@
-
 import logging
 from typing import Any
 
@@ -17,6 +16,20 @@ def _map_video_length_pref(video_length: str | None) -> str:
     if video_length == "long":
         return "long"
     return "any"
+
+
+def _map_relevance_language(language: str | None) -> str:
+    """Map profile language preference to ISO 639-1 code for YouTube search."""
+    lang = (language or "en").strip().lower()
+    if any(k in lang for k in ("hindi", "hinglish")):
+        return "hi"
+    if "spanish" in lang:
+        return "es"
+    if "french" in lang:
+        return "fr"
+    if "german" in lang:
+        return "de"
+    return "en"
 
 
 def _video_id(video: dict[str, Any]) -> str | None:
@@ -66,13 +79,14 @@ def discover_videos_for_modules(
 
     module_video_map: dict[str, list[dict[str, Any]]] = {}
     duration_filter = _map_video_length_pref(profile.videoLength)
+    relevance_lang = _map_relevance_language(getattr(profile, "language", "English"))
 
     for module in modules:
         module_id = str(module.get("id") or "")
         search_plan = module.get("searchPlan", []) or []
         all_candidates: list[dict[str, Any]] = []
         query_by_video_id: dict[str, set[str]] = {}
-        
+
         for plan in search_plan:
             query = str(plan.get("query") or "").strip()
 
@@ -98,7 +112,7 @@ def discover_videos_for_modules(
                     query=query,
                     max_results=target_count,
                     duration=duration_filter,
-                    relevance_language="en",
+                    relevance_language=relevance_lang,
                     region_code="IN",
                 )
 
@@ -127,7 +141,6 @@ def discover_videos_for_modules(
             video_id = _video_id(video)
 
             if not video_id:
-                # Without an ID, duplicates cannot be identified reliably.
                 deduped.append(video)
                 continue
 
@@ -141,8 +154,7 @@ def discover_videos_for_modules(
                 index_by_id[video_id] = len(deduped)
                 deduped.append(video)
 
-        # Attach every query that returned each video. Duplicate results retain
-        # all their query provenance because it is tracked by video ID.
+        # Attach every query that returned each video.
         for video in deduped:
             video_id = _video_id(video)
             video["_discovery_queries"] = (
