@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Loader2 } from "lucide-react";
 
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
+
 export default function LoginPage() {
   const router = useRouter();
   const { setToken, setUser } = useAuthStore();
@@ -24,21 +26,21 @@ export default function LoginPage() {
       formData.append("username", email);
       formData.append("password", password);
 
-      const res = await fetch("http://localhost:8001/auth/login", {
+      const res = await fetch(`${BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: formData,
       });
 
       if (!res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         throw new Error(data.detail || "Login failed");
       }
 
       const { access_token } = await res.json();
       setToken(access_token);
 
-      const meRes = await fetch("http://localhost:8001/auth/me", {
+      const meRes = await fetch(`${BASE_URL}/auth/me`, {
         headers: { Authorization: `Bearer ${access_token}` },
       });
 
@@ -47,9 +49,14 @@ export default function LoginPage() {
         setUser(userData);
       }
 
-      router.push("/chat");
-    } catch (err: any) {
-      setError(err.message);
+      const nextPath =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+
+      router.push(nextPath && nextPath.startsWith("/") ? nextPath : "/chat");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
     }
@@ -64,7 +71,9 @@ export default function LoginPage() {
             <span className="text-white font-bold text-2xl">AI</span>
           </Link>
           <h1 className="text-2xl font-bold text-white mb-2">Welcome Back</h1>
-          <p className="text-slate-400">Log in to continue building your roadmap</p>
+          <p className="text-slate-400">
+            Log in to continue building your roadmap
+          </p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
@@ -85,7 +94,9 @@ export default function LoginPage() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-sm font-medium text-slate-300">Password</label>
+            <label className="text-sm font-medium text-slate-300">
+              Password
+            </label>
             <input
               type="password"
               value={password}

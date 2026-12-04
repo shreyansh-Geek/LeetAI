@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Loader2 } from "lucide-react";
 
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
+
 export default function SignupPage() {
   const router = useRouter();
   const { setToken, setUser } = useAuthStore();
@@ -22,14 +24,14 @@ export default function SignupPage() {
 
     try {
       // 1. Sign up
-      const signupRes = await fetch("http://localhost:8001/auth/signup", {
+      const signupRes = await fetch(`${BASE_URL}/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
 
       if (!signupRes.ok) {
-        const data = await signupRes.json();
+        const data = await signupRes.json().catch(() => ({}));
         throw new Error(data.detail || "Signup failed");
       }
 
@@ -38,7 +40,7 @@ export default function SignupPage() {
       formData.append("username", email);
       formData.append("password", password);
 
-      const loginRes = await fetch("http://localhost:8001/auth/login", {
+      const loginRes = await fetch(`${BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: formData,
@@ -50,7 +52,7 @@ export default function SignupPage() {
       setToken(access_token);
 
       // 3. Get profile
-      const meRes = await fetch("http://localhost:8001/auth/me", {
+      const meRes = await fetch(`${BASE_URL}/auth/me`, {
         headers: { Authorization: `Bearer ${access_token}` },
       });
 
@@ -60,8 +62,8 @@ export default function SignupPage() {
       }
 
       router.push("/chat");
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
       setLoading(false);
     }
@@ -75,8 +77,12 @@ export default function SignupPage() {
             <span className="text-[#24CFA6] font-bold text-2xl">Leet</span>
             <span className="text-white font-bold text-2xl">AI</span>
           </Link>
-          <h1 className="text-2xl font-bold text-white mb-2">Create an Account</h1>
-          <p className="text-slate-400">Join LeetAI and start learning faster</p>
+          <h1 className="text-2xl font-bold text-white mb-2">
+            Create an Account
+          </h1>
+          <p className="text-slate-400">
+            Join LeetAI and start learning faster
+          </p>
         </div>
 
         <form onSubmit={handleSignup} className="space-y-4">
@@ -108,7 +114,9 @@ export default function SignupPage() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-sm font-medium text-slate-300">Password</label>
+            <label className="text-sm font-medium text-slate-300">
+              Password
+            </label>
             <input
               type="password"
               value={password}
