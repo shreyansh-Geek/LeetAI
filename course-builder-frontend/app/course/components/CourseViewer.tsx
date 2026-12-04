@@ -15,7 +15,6 @@ export function CourseViewer() {
 
   return (
     <div className="p-6 space-y-10 text-white">
-
       {/* SUMMARY */}
       {course.summary && (
         <section className="bg-[#111] border border-[#1f1f1f] rounded-xl p-5 shadow-md">
@@ -29,6 +28,8 @@ export function CourseViewer() {
       {/* ACTIVE MODULE ONLY */}
       {activeModule && (
         <ModuleCard
+          key={activeModuleIndex}
+          courseId={course.id}
           module={activeModule}
           index={activeModuleIndex + 1}
           forceOpen
@@ -36,9 +37,7 @@ export function CourseViewer() {
       )}
 
       {/* PLAYLIST */}
-      {course.playlist && (
-        <PlaylistCard playlist={course.playlist} />
-      )}
+      {course.playlist && <PlaylistCard playlist={course.playlist} />}
     </div>
   );
 }
