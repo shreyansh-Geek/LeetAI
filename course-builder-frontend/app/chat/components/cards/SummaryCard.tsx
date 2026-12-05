@@ -29,25 +29,29 @@ export default function SummaryCard() {
   ];
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6 space-y-6 
-        bg-[#050808]/70 border border-[#24CFA6]/20
-        backdrop-blur-xl shadow-[0_0_24px_rgba(36,207,166,0.12)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6]">
-        Review Your Preferences
-      </h3>
+    <div className="tactile-card rounded-2xl p-6 space-y-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <span className="font-mono text-[10px] uppercase tracking-widest text-[#24CFA6]">
+            READY // PROFILE COMPLETE
+          </span>
+          <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+            Review Your Preferences
+          </h3>
+        </div>
+        <span className="rounded-md bg-[#14221E] border border-[#24CFA6]/30 px-2 py-0.5 font-mono text-[10px] text-[#24CFA6]">
+          8/8 VERIFIED
+        </span>
+      </div>
 
-      <div className="space-y-2 text-xs">
+      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-xs rounded-xl bg-[#111110] border border-[#2A2925] p-4">
         {fields.map(([label, value]) => (
           <div
             key={label}
-            className="flex justify-between border-b border-[#24CFA6]/10 pb-1"
+            className="flex justify-between gap-2 border-b border-[#22211D] pb-1.5"
           >
-            <span className="text-slate-400">{label}</span>
-            <span className="text-slate-200 truncate max-w-[150px] text-right">
+            <span className="font-mono text-[11px] text-[#8E8A80]">{label}</span>
+            <span className="text-[#F3EFE6] font-medium truncate max-w-[160px] text-right">
               {String(value ?? "—")}
             </span>
           </div>
@@ -56,12 +60,7 @@ export default function SummaryCard() {
 
       <button
         onClick={() => setShowFinalModal(true)}
-        className="
-          w-full py-2 rounded-xl 
-          bg-[#24CFA6] text-black text-sm font-medium
-          hover:bg-[#1fb893] transition
-          shadow-[0_0_20px_rgba(36,207,166,0.35)]
-        "
+        className="w-full py-3 rounded-xl bg-[#E8C547] text-[#111110] text-xs font-bold border border-black shadow-[3px_3px_0px_#2A2925] hover:bg-[#f0cf5a] transition"
       >
         Looks Good — Continue
       </button>

@@ -9,7 +9,6 @@ export default function LearningStyleCard() {
   const updatePending = useChatStore((s) => s.updatePendingCardField);
   const completeCard = useChatStore((s) => s.completeCardAndSubmit);
 
-  // Typed local state
   const [localState, setLocalState] = useState<{
     learningStyle: LearningStyle | null;
     videoLength: VideoLengthPreference | null;
@@ -41,10 +40,9 @@ export default function LearningStyleCard() {
     );
   }
 
-  // 🔥 Fully typed, no `any` used
   async function setField<K extends keyof typeof localState>(
     key: K,
-    value: typeof localState[K]
+    value: (typeof localState)[K]
   ) {
     if (isSubmitting) return;
     if (localState[key] !== null) return;
@@ -63,63 +61,67 @@ export default function LearningStyleCard() {
   }
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6 space-y-6
-        bg-[#050808]/70 border border-[#24CFA6]/20 
-        backdrop-blur-xl shadow-[0_0_24px_rgba(36,207,166,0.12)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6]">
-        Learning Style & Preferences
-      </h3>
-
-      {/* Learning Style */}
+    <div className="tactile-card rounded-2xl p-6 space-y-5">
       <div>
-        <label className="text-xs text-slate-300">Learning Style</label>
-        <div className="grid md:grid-cols-3 gap-3 mt-2">
-          {learningOptions.map((opt) => (
-            <button
-              key={opt}
-              disabled={localState.learningStyle !== null || isSubmitting}
-              onClick={() => setField("learningStyle", opt)}
-              className="
-                px-4 py-3 rounded-xl border text-sm transition
-                bg-[#0a0f0e]/70 border-[#24CFA6]/25 text-slate-200 
-                hover:bg-[#0f1a18]
-                disabled:opacity-40 disabled:hover:bg-[#0a0f0e]
-              "
-            >
-              {opt.replace("-", " ")}
-            </button>
-          ))}
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+          PREFERENCE // FORMAT
+        </span>
+        <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+          Learning Style &amp; Preferences
+        </h3>
+      </div>
+
+      <div>
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-2">
+          Learning Style
+        </label>
+        <div className="grid md:grid-cols-3 gap-2.5">
+          {learningOptions.map((opt) => {
+            const active = localState.learningStyle === opt;
+            return (
+              <button
+                key={opt}
+                disabled={localState.learningStyle !== null || isSubmitting}
+                onClick={() => setField("learningStyle", opt)}
+                className={`px-4 py-2.5 rounded-xl border text-xs font-medium capitalize transition ${
+                  active
+                    ? "bg-[#E8C547] border-black text-[#111110] font-bold"
+                    : "bg-[#111110] border-[#2A2925] text-[#D6D1C7] hover:border-[#4A473F] disabled:opacity-45"
+                }`}
+              >
+                {opt.replace("-", " ")}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Video Length */}
       <div>
-        <label className="text-xs text-slate-300">Video Length Preference</label>
-        <div className="flex flex-wrap gap-3 mt-2">
-          {lengthOptions.map((opt) => (
-            <button
-              key={opt}
-              disabled={localState.videoLength !== null || isSubmitting}
-              onClick={() => setField("videoLength", opt)}
-              className="
-                rounded-full px-4 py-1.5 text-xs border transition
-                bg-[#0a0f0e]/70 border-[#24CFA6]/25 text-slate-200
-                hover:bg-[#0f1a18]
-                disabled:opacity-40 disabled:hover:bg-[#0a0f0e]
-              "
-            >
-              {opt}
-            </button>
-          ))}
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-2">
+          Video Length Preference
+        </label>
+        <div className="flex flex-wrap gap-2.5">
+          {lengthOptions.map((opt) => {
+            const active = localState.videoLength === opt;
+            return (
+              <button
+                key={opt}
+                disabled={localState.videoLength !== null || isSubmitting}
+                onClick={() => setField("videoLength", opt)}
+                className={`rounded-lg px-4 py-1.5 text-xs font-medium capitalize border transition ${
+                  active
+                    ? "bg-[#24CFA6] border-[#24CFA6] text-[#111110] font-bold"
+                    : "bg-[#111110] border-[#2A2925] text-[#D6D1C7] hover:border-[#4A473F] disabled:opacity-45"
+                }`}
+              >
+                {opt}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Quizzes & Projects */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 gap-3">
         <ToggleRow
           label="Include quizzes"
           value={localState.wantsQuizzes}

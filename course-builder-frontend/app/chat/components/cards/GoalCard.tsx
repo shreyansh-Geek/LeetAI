@@ -23,7 +23,7 @@ export default function GoalCard() {
   ];
 
   async function selectPrimary(type: GoalType) {
-    if (goalType !== null) return;
+    if (isSubmitting) return;
     setGoalType(type);
     updatePending("goalType", type);
     await Promise.resolve();
@@ -42,35 +42,29 @@ export default function GoalCard() {
   }
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6 space-y-5
-        bg-[#050808]/70 border border-[#24CFA6]/20
-        backdrop-blur-xl shadow-[0_0_22px_rgba(36,207,166,0.10)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6]">
-        What’s your primary goal?
-      </h3>
+    <div className="tactile-card rounded-2xl p-6 space-y-5">
+      <div>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+          PREFERENCE // TARGET GOAL
+        </span>
+        <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+          What&apos;s your primary goal?
+        </h3>
+      </div>
 
-      {/* Goal selections */}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-2.5 md:grid-cols-2">
         {options.map((opt) => {
           const active = goalType === opt.value;
           return (
             <button
               key={opt.value}
-              disabled={goalType !== null}
+              disabled={isSubmitting}
               onClick={() => selectPrimary(opt.value)}
-              className={`
-                rounded-xl px-4 py-3 text-left text-sm transition border
-                ${
-                  active
-                    ? "bg-[#24CFA6]/90 border-[#24CFA6]/80 text-black shadow-[0_0_18px_rgba(36,207,166,0.35)]"
-                    : "bg-[#0a0f0e]/70 border-[#24CFA6]/20 text-slate-200 hover:bg-[#0f1a18]"
-                }
-                disabled:opacity-50 disabled:hover:bg-[#0a0f0e]
-              `}
+              className={`rounded-xl px-4 py-3 text-left text-xs font-medium transition border ${
+                active
+                  ? "bg-[#E8C547] border-black text-[#111110] font-bold shadow-[2px_2px_0px_#2A2925]"
+                  : "bg-[#111110] border-[#2A2925] text-[#D6D1C7] hover:border-[#4A473F] hover:text-[#F3EFE6]"
+              } disabled:opacity-50`}
             >
               {opt.label}
             </button>
@@ -78,37 +72,24 @@ export default function GoalCard() {
         })}
       </div>
 
-      {/* Optional detail */}
       <div>
-        <label className="block text-xs text-slate-300 mb-1">
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-1.5">
           Add more detail (optional)
         </label>
-
         <input
           value={localDetail}
           onChange={(e) => setLocalDetail(e.target.value)}
           placeholder="e.g. Crack SDE internship in 6 months"
-          className="
-            w-full px-3 py-2 rounded-lg text-sm text-slate-100
-            bg-[#0a0f0e]/70 border border-[#24CFA6]/20
-            placeholder:text-slate-400/60 outline-none
-            focus:border-[#24CFA6]/40 focus:shadow-[0_0_12px_rgba(36,207,166,0.25)]
-          "
+          className="w-full px-3.5 py-2.5 rounded-xl text-sm text-[#F3EFE6] bg-[#111110] border border-[#2A2925] placeholder:text-[#6F6C64] outline-none focus:border-[#E8C547] transition"
         />
       </div>
 
-      {/* Submit button */}
       <button
         onClick={handleSubmit}
         disabled={!goalType || isSubmitting}
-        className="
-          w-full px-3 py-2 rounded-lg text-sm font-semibold
-          bg-[#24CFA6]/90 text-black
-          hover:bg-[#24CFA6] transition
-          disabled:opacity-40 disabled:cursor-not-allowed
-        "
+        className="w-full px-4 py-2.5 rounded-xl text-xs font-bold bg-[#E8C547] text-[#111110] border border-black shadow-[3px_3px_0px_#2A2925] hover:bg-[#f0cf5a] transition disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
       >
-        Continue
+        {isSubmitting ? "Saving..." : "Continue"}
       </button>
     </div>
   );
