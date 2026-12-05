@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Loader2 } from "lucide-react";
 import { SplitPane } from "./layout/SplitPane";
 import { CourseHeader } from "./layout/CourseHeader";
 import { CourseSidebar } from "./layout/CourseSidebar";
@@ -26,7 +27,21 @@ export function CourseLayout() {
     status === "finalizing" ||
     status === "indexing";
 
-  if (isBuilding) {
+  if (status === "fetching") {
+    rightPane = (
+      <div className="min-h-screen bg-[#0E0E0D] bg-grid-subtle flex flex-col items-center justify-center gap-3 px-4">
+        <div className="tactile-card rounded-2xl px-8 py-6 flex flex-col items-center gap-3">
+          <Loader2 className="w-7 h-7 text-[#E8C547] animate-spin" />
+          <p className="font-display text-base font-bold text-[#F3EFE6]">
+            Loading your saved course…
+          </p>
+          <span className="font-mono text-[11px] text-[#9E9A90]">
+            FETCHING ROADMAP &amp; MODULES
+          </span>
+        </div>
+      </div>
+    );
+  } else if (isBuilding) {
     rightPane = <LoadingState />;
   } else if (status === "error") {
     rightPane = <ErrorState message={error || "Something went wrong"} />;
