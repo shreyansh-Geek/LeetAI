@@ -13,6 +13,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
 
 export type BuildStatus =
   | "idle"
+  | "fetching"
   | "loading"
   | "planning"
   | "planning_complete"
@@ -54,7 +55,7 @@ export const useCourseBuildStore = create<CourseBuildState>()(
       setHydrated: (hydrated) => set({ hydrated }),
 
       loadCourseById: async (courseId: string) => {
-        set({ status: "loading", error: null });
+        set({ status: "fetching", error: null });
         try {
           const course = await fetchCourseById(courseId);
           set({ status: "success", course, error: null });
