@@ -9,7 +9,9 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
+  Clock,
   PlayCircle,
+  Target,
 } from "lucide-react";
 import { CourseModule } from "../../types/module";
 import { ModuleVideoList } from "./ModuleVideoList";
@@ -58,17 +60,27 @@ export function ModuleCard({
   }
 
   return (
-    <div className="bg-[#111] border border-[#1f1f1f] rounded-xl p-5 shadow-md transition hover:border-[#24CFA6]/40">
+    <div className="tactile-card rounded-2xl p-6 transition">
       {/* HEADER */}
       <div
-        className="flex justify-between items-start gap-3 cursor-pointer"
+        className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 cursor-pointer"
         onClick={() => setActiveModule(moduleIdx)}
       >
-        <div>
-          <h3 className="text-lg font-semibold text-white">
-            {index}. {module.title}
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-[#E8C547] text-[#111110] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider">
+              MODULE {String(index).padStart(2, "0")}
+            </span>
+            {module.duration && (
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9E9A90]">
+                <Clock className="w-3 h-3 text-[#7C786F]" />
+                {module.duration}
+              </span>
+            )}
+          </div>
+          <h3 className="font-display text-xl font-bold text-[#F3EFE6]">
+            {module.title}
           </h3>
-          <p className="text-sm text-gray-400 mt-1">{module.duration}</p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -77,56 +89,70 @@ export function ModuleCard({
               type="button"
               onClick={handleToggleComplete}
               disabled={savingProgress}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                 completed
-                  ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-300"
-                  : "bg-[#161616] border-[#262626] text-gray-300 hover:border-[#24CFA6]/40 hover:text-white"
+                  ? "bg-[#14221E] border-[#24CFA6]/50 text-[#24CFA6]"
+                  : "bg-[#111110] border-[#2A2925] text-[#D6D1C7] hover:border-[#E8C547]/60 hover:text-[#F3EFE6]"
               }`}
             >
               {completed ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#24CFA6]" />
               ) : (
-                <Circle className="w-3.5 h-3.5 text-gray-400" />
+                <Circle className="w-3.5 h-3.5 text-[#7C786F]" />
               )}
               {completed ? "Completed" : "Mark Complete"}
             </button>
           )}
 
-          {open ? (
-            <ChevronUp className="text-gray-300" />
-          ) : (
-            <ChevronDown className="text-gray-300" />
-          )}
+          {!forceOpen &&
+            (open ? (
+              <ChevronUp className="w-4 h-4 text-[#9E9A90]" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-[#9E9A90]" />
+            ))}
         </div>
       </div>
 
       {/* DESCRIPTION */}
-      <p className="text-gray-300 mt-3 text-sm leading-relaxed">
+      <p className="text-[#B8B4AB] mt-4 text-sm leading-relaxed">
         {module.description}
       </p>
 
       {/* OUTCOMES */}
-      <ul className="mt-3 text-gray-400 text-sm list-disc list-inside space-y-1">
-        {module.outcomes?.map((o, i) => (
-          <li key={i}>{o}</li>
-        ))}
-      </ul>
+      {module.outcomes && module.outcomes.length > 0 && (
+        <div className="mt-4 rounded-xl bg-[#111110] border border-[#2A2925] p-4">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-[#24CFA6] flex items-center gap-1.5 mb-2.5">
+            <Target className="w-3.5 h-3.5" />
+            Learning Outcomes
+          </p>
+          <ul className="space-y-1.5 text-xs text-[#D6D1C7]">
+            {module.outcomes.map((o, i) => (
+              <li key={i} className="flex items-start gap-2 leading-relaxed">
+                <span className="font-mono text-[#E8C547] text-[11px] mt-0.5">
+                  →
+                </span>
+                <span>{o}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* EXPAND SECTION */}
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
             key="module-content"
-            className="mt-4"
+            className="mt-6"
             variants={fadeSlide}
             initial="initial"
             animate="animate"
             exit="exit"
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
           >
-            <h4 className="text-white font-medium mb-2 flex items-center gap-2">
-              <PlayCircle className="w-5 h-5 text-[#24CFA6]" />
-              Videos
+            <h4 className="font-mono text-xs uppercase tracking-wider text-[#F3EFE6] mb-3 flex items-center gap-2">
+              <PlayCircle className="w-4 h-4 text-[#E8C547]" />
+              Curated Videos ({module.videos?.length || 0})
             </h4>
 
             <ModuleVideoList videos={module.videos} />
@@ -137,8 +163,6 @@ export function ModuleCard({
               moduleIndex={moduleIdx}
               materials={module.materials}
             />
-
-            <motion.div layout transition={{ duration: 0.3 }} />
           </motion.div>
         )}
       </AnimatePresence>
