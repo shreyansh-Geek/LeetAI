@@ -25,7 +25,7 @@ import { useCourseStore } from "../course/store/useCourseStore";
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
 
 export default function MyCoursesPage() {
-  useRequireAuth();
+  const { hydrated, isAuthenticated } = useRequireAuth();
   const router = useRouter();
   const { token, logout } = useAuthStore();
 
@@ -62,6 +62,17 @@ export default function MyCoursesPage() {
         (c.summary || "").toLowerCase().includes(q)
     );
   }, [courses, query]);
+
+  if (!hydrated || !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#0E0E0D] bg-grid-subtle flex flex-col items-center justify-center gap-3 text-[#F3EFE6]">
+        <Loader2 className="w-7 h-7 text-[#E8C547] animate-spin" />
+        <span className="font-mono text-xs text-[#9E9A90]">
+          LOADING LIBRARY…
+        </span>
+      </div>
+    );
+  }
 
   const loadCourse = (course: CourseBuildResponse) => {
     useCourseStore.setState({
@@ -184,91 +195,91 @@ export default function MyCoursesPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredCourses.map((course, idx) => {
-              const totalModules = course.modules?.length || 0;
-              const doneModules = (course.modules || []).filter(
-                (m) => m.completed
-              ).length;
-              const pct =
-                totalModules > 0
-                  ? Math.round((doneModules / totalModules) * 100)
-                  : 0;
+            {courses &&
+              filteredCourses.map((course, idx) => {
+                const totalModules = course.modules?.length || 0;
+                const doneModules = (course.modules || []).filter(
+                  (m) => m.completed
+                ).length;
+                const pct =
+                  totalModules > 0
+                    ? Math.round((doneModules / totalModules) * 100)
+                    : 0;
 
-              return (
-                <div
-                  key={course.id || `course-${idx}`}
-                  onClick={() => loadCourse(course)}
-                  className="group tactile-card rounded-2xl p-6 cursor-pointer hover:border-[#E8C547]/70 hover:-translate-y-1 transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#9E9A90]">
-                        <Calendar className="w-3.5 h-3.5 text-[#7C786F]" />
-                        {course.created_at
-                          ? format(new Date(course.created_at), "MMM d, yyyy")
-                          : "Recently"}
-                      </span>
-
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#1D1D1A] border border-[#2A2925] px-2 py-0.5 font-mono text-[10px] text-[#D6D1C7] group-hover:border-[#E8C547]/50 group-hover:text-[#E8C547] transition">
-                        OPEN
-                        <ArrowUpRight className="w-3 h-3" />
-                      </span>
-                    </div>
-
-                    <h3 className="font-display text-lg font-bold text-[#F3EFE6] mb-2 line-clamp-2 group-hover:text-[#E8C547] transition-colors">
-                      {course.title ||
-                        (course.summary
-                          ? course.summary.substring(0, 70) + "..."
-                          : "Untitled Roadmap")}
-                    </h3>
-
-                    {course.summary && (
-                      <p className="text-xs text-[#9E9A90] line-clamp-2 leading-relaxed">
-                        {course.summary}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-[#2A2925] space-y-3">
-                    {/* Progress Bar */}
+                return (
+                  <div
+                    key={course.id || `course-${idx}`}
+                    onClick={() => loadCourse(course)}
+                    className="group tactile-card rounded-2xl p-6 cursor-pointer hover:border-[#E8C547]/70 hover:-translate-y-1 transition-all flex flex-col justify-between"
+                  >
                     <div>
-                      <div className="flex items-center justify-between text-[11px] font-mono mb-1.5">
-                        <span className="text-[#9E9A90] flex items-center gap-1">
-                          <CheckCircle2
-                            className={`w-3.5 h-3.5 ${
-                              doneModules > 0
-                                ? "text-[#24CFA6]"
-                                : "text-[#5C584F]"
-                            }`}
-                          />
-                          {doneModules}/{totalModules} modules
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#9E9A90]">
+                          <Calendar className="w-3.5 h-3.5 text-[#7C786F]" />
+                          {course.created_at
+                            ? format(new Date(course.created_at), "MMM d, yyyy")
+                            : "Recently"}
                         </span>
-                        <span className="text-[#24CFA6] font-semibold">
-                          {pct}%
+
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#1D1D1A] border border-[#2A2925] px-2 py-0.5 font-mono text-[10px] text-[#D6D1C7] group-hover:border-[#E8C547]/50 group-hover:text-[#E8C547] transition">
+                          OPEN
+                          <ArrowUpRight className="w-3 h-3" />
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#111110] overflow-hidden border border-[#2A2925]">
-                        <div
-                          className="h-full bg-[#24CFA6] transition-all duration-300"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+
+                      <h3 className="font-display text-lg font-bold text-[#F3EFE6] mb-2 line-clamp-2 group-hover:text-[#E8C547] transition-colors">
+                        {course.title ||
+                          (course.summary
+                            ? course.summary.substring(0, 70) + "..."
+                            : "Untitled Roadmap")}
+                      </h3>
+
+                      {course.summary && (
+                        <p className="text-xs text-[#9E9A90] line-clamp-2 leading-relaxed">
+                          {course.summary}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-[#A19D94]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-[#E8C547]" />
-                        {totalModules} Modules
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
-                        <Clock className="w-3.5 h-3.5 text-[#7C786F]" />
-                        {course.metadata?.totalTime || "Self-paced"}
-                      </span>
+                    <div className="mt-6 pt-4 border-t border-[#2A2925] space-y-3">
+                      <div>
+                        <div className="flex items-center justify-between text-[11px] font-mono mb-1.5">
+                          <span className="text-[#9E9A90] flex items-center gap-1">
+                            <CheckCircle2
+                              className={`w-3.5 h-3.5 ${
+                                doneModules > 0
+                                  ? "text-[#24CFA6]"
+                                  : "text-[#5C584F]"
+                              }`}
+                            />
+                            {doneModules}/{totalModules} modules
+                          </span>
+                          <span className="text-[#24CFA6] font-semibold">
+                            {pct}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-[#111110] overflow-hidden border border-[#2A2925]">
+                          <div
+                            className="h-full bg-[#24CFA6] transition-all duration-300"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-[#A19D94]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <BookOpen className="w-3.5 h-3.5 text-[#E8C547]" />
+                          {totalModules} Modules
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                          <Clock className="w-3.5 h-3.5 text-[#7C786F]" />
+                          {course.metadata?.totalTime || "Self-paced"}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
           </div>
         )}
       </main>
