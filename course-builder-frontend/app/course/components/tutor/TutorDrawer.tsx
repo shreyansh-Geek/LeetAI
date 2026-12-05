@@ -13,6 +13,12 @@ interface TutorMsg {
   sources?: TutorSource[];
 }
 
+const TUTOR_STARTERS = [
+  "Summarize the core concepts of this module.",
+  "Give me a practical example from the videos.",
+  "What common mistakes should I avoid here?",
+];
+
 export function TutorDrawer() {
   const { tutorOpen, setTutorOpen, activeModuleIndex } = useCourseStore();
   const { course } = useCourseBuildStore();
@@ -37,8 +43,8 @@ export function TutorDrawer() {
 
   const activeModule = course.modules?.[activeModuleIndex];
 
-  async function handleSend() {
-    const q = input.trim();
+  async function submitQuestion(rawQuestion: string) {
+    const q = rawQuestion.trim();
     if (!q || loading || !course?.id) return;
 
     const historyToSend = messages.map((m) => ({ role: m.role, text: m.text }));
@@ -79,54 +85,56 @@ export function TutorDrawer() {
   }
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#090909] border-l border-[#1f1f1f] shadow-2xl flex flex-col">
+    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-[#121210] border-l border-[#2A2925] shadow-2xl flex flex-col">
       {/* Header */}
-      <div className="px-4 py-3.5 border-b border-[#1f1f1f] flex items-center justify-between bg-[#0d0d0d]">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#24CFA6]/15 text-[#24CFA6]">
-            <Bot className="w-5 h-5" />
+      <div className="px-4 py-3.5 border-b border-[#2A2925] flex items-center justify-between bg-[#161614]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#24CFA6] border border-black flex items-center justify-center">
+            <Bot className="w-4 h-4 text-[#111110]" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white">AI Course Tutor (RAG)</h3>
-            <p className="text-[11px] text-gray-400">
-              Grounded in transcripts & study notes
+            <h3 className="font-display text-sm font-bold text-[#F3EFE6]">
+              AI Course Tutor
+            </h3>
+            <p className="font-mono text-[10px] text-[#24CFA6] uppercase tracking-wider">
+              Qdrant RAG · Transcript Grounded
             </p>
           </div>
         </div>
 
         <button
           onClick={() => setTutorOpen(false)}
-          className="text-gray-400 hover:text-white p-1"
+          className="w-8 h-8 rounded-lg border border-[#2A2925] bg-[#111110] flex items-center justify-center text-[#9E9A90] hover:text-[#F3EFE6]"
           aria-label="Close tutor"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Scope toggle */}
-      <div className="px-4 py-2 border-b border-[#1a1a1a] bg-[#0b0b0b] flex items-center justify-between text-xs">
-        <span className="text-gray-400 truncate max-w-[200px]">
+      <div className="px-4 py-2.5 border-b border-[#2A2925] bg-[#0E0E0D] flex items-center justify-between gap-2 text-xs">
+        <span className="font-mono text-[11px] text-[#9E9A90] truncate max-w-[200px]">
           {scopeCurrentModule
-            ? `Module ${activeModuleIndex + 1}: ${activeModule?.title || ""}`
-            : "Entire Course"}
+            ? `M${activeModuleIndex + 1}: ${activeModule?.title || ""}`
+            : "Scope: Entire Course"}
         </span>
-        <div className="flex rounded-lg bg-[#141414] p-0.5 border border-[#222]">
+        <div className="flex rounded-lg bg-[#161614] p-0.5 border border-[#2A2925] shrink-0">
           <button
             onClick={() => setScopeCurrentModule(true)}
-            className={`px-2 py-1 rounded-md transition ${
+            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
               scopeCurrentModule
-                ? "bg-[#24CFA6] text-black font-medium"
-                : "text-gray-400"
+                ? "bg-[#E8C547] text-[#111110]"
+                : "text-[#9E9A90] hover:text-[#F3EFE6]"
             }`}
           >
             Module
           </button>
           <button
             onClick={() => setScopeCurrentModule(false)}
-            className={`px-2 py-1 rounded-md transition ${
+            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
               !scopeCurrentModule
-                ? "bg-[#24CFA6] text-black font-medium"
-                : "text-gray-400"
+                ? "bg-[#E8C547] text-[#111110]"
+                : "text-[#9E9A90] hover:text-[#F3EFE6]"
             }`}
           >
             Full Course
@@ -144,10 +152,10 @@ export function TutorDrawer() {
             }`}
           >
             <div
-              className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                 m.role === "user"
-                  ? "bg-[#07261f] border border-[#24CFA6]/50 text-white whitespace-pre-wrap"
-                  : "bg-[#141414] border border-[#222] text-gray-200"
+                  ? "bg-[#1D1D1A] border border-[#E8C547]/45 text-[#F3EFE6] whitespace-pre-wrap"
+                  : "bg-[#161614] border border-[#2A2925] text-[#D6D1C7]"
               }`}
             >
               {m.role === "assistant" ? (
@@ -158,7 +166,7 @@ export function TutorDrawer() {
             </div>
 
             {m.sources && m.sources.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5 max-w-[90%]">
+              <div className="mt-2 flex flex-wrap gap-1.5 max-w-[92%]">
                 {m.sources.map((src, sIdx) =>
                   src.url ? (
                     <a
@@ -166,7 +174,7 @@ export function TutorDrawer() {
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#121c19] border border-[#24CFA6]/30 text-[#24CFA6] hover:bg-[#182722]"
+                      className="inline-flex items-center gap-1 text-[10px] px-2.5 py-0.5 rounded-full bg-[#14221E] border border-[#24CFA6]/30 text-[#24CFA6] hover:border-[#24CFA6]"
                     >
                       <Sparkles className="w-2.5 h-2.5" />
                       <span className="truncate max-w-[160px]">{src.title}</span>
@@ -175,7 +183,7 @@ export function TutorDrawer() {
                   ) : (
                     <span
                       key={sIdx}
-                      className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#151515] border border-[#262626] text-gray-400"
+                      className="inline-flex items-center gap-1 text-[10px] px-2.5 py-0.5 rounded-full bg-[#161614] border border-[#2A2925] text-[#9E9A90]"
                     >
                       {src.title}
                     </span>
@@ -186,10 +194,29 @@ export function TutorDrawer() {
           </div>
         ))}
 
+        {/* Quick Tutor Starters on fresh chat */}
+        {messages.length === 1 && !loading && (
+          <div className="space-y-1.5 pt-1">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#7C786F]">
+              SUGGESTED PROMPTS
+            </p>
+            {TUTOR_STARTERS.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => submitQuestion(q)}
+                className="block w-full text-left rounded-xl border border-[#2A2925] bg-[#161614] px-3 py-2 text-xs text-[#D6D1C7] hover:border-[#24CFA6]/60 hover:text-[#24CFA6] transition"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-gray-400">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#9E9A90]">
             <Loader2 className="w-4 h-4 animate-spin text-[#24CFA6]" />
-            Searching Qdrant transcripts & notes...
+            Searching Qdrant transcripts &amp; notes...
           </div>
         )}
 
@@ -197,18 +224,18 @@ export function TutorDrawer() {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t border-[#1f1f1f] bg-[#0c0c0c] flex items-center gap-2">
+      <div className="p-3 border-t border-[#2A2925] bg-[#161614] flex items-center gap-2">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
+          onKeyDown={(e) => e.key === "Enter" && submitQuestion(input)}
           placeholder="Ask a doubt from this module..."
-          className="flex-1 bg-[#141414] border border-[#262626] rounded-xl px-3 py-2 text-xs text-white placeholder:text-gray-500 outline-none focus:border-[#24CFA6]"
+          className="flex-1 bg-[#111110] border border-[#2A2925] rounded-xl px-3.5 py-2 text-xs text-[#F3EFE6] placeholder:text-[#6F6C64] outline-none focus:border-[#24CFA6]"
         />
         <button
-          onClick={handleSend}
+          onClick={() => submitQuestion(input)}
           disabled={loading || !input.trim()}
-          className="p-2 rounded-xl bg-[#24CFA6] text-black hover:bg-[#1fb893] transition disabled:opacity-40"
+          className="p-2.5 rounded-xl bg-[#24CFA6] text-[#111110] border border-black hover:bg-[#2be0b5] transition disabled:opacity-40"
         >
           <Send className="w-4 h-4" />
         </button>
