@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.ai.llm import chat_llm
+from app.ai.llm import invoke_chat_llm
 from app.ai.prompt_system import SYSTEM_PROMPT
 from app.core.security import get_current_user
 from app.ai.parsers import extract_json_block
@@ -86,15 +86,14 @@ CURRENT PROFILE STATE (machine-readable JSON strictly):
 # -------------------------------------------
 
 @router.post("/", response_model=HybridResponse)
-def chat_endpoint(req: ChatRequest, current_user: dict = Depends(get_current_user)):
+async def chat_endpoint(req: ChatRequest, current_user: dict = Depends(get_current_user)):
 
     messages = _build_messages(req.history, req.profile, req.message)
 
     logger.debug("Sending %d messages to chat LLM", len(messages))
 
     try:
-        response = chat_llm.invoke(messages)
-        raw = (response.content or "").strip()
+        raw = await invoke_chat_llm(messages)
 
         logger.debug("Raw LLM output: %s", raw[:500])
 

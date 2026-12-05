@@ -31,12 +31,21 @@ def _extract_text(response) -> str:
     if isinstance(content, list):
         parts = []
         for item in content:
-            if isinstance(item, dict) and "text" in item:
-                parts.append(item["text"])
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                if item.get("type") == "thinking":
+                    continue
+                if "text" in item:
+                    parts.append(str(item["text"]))
+            elif hasattr(item, "text"):
+                parts.append(str(item.text))
             else:
                 parts.append(str(item))
-        return "\n".join(parts)
-    return content or ""
+        return "\n".join(parts).strip()
+    if isinstance(content, str):
+        return content.strip()
+    return str(content or "").strip()
 
 
 async def invoke_course_llm(prompt: str) -> str:
@@ -44,8 +53,8 @@ async def invoke_course_llm(prompt: str) -> str:
     return _extract_text(response)
 
 
-async def invoke_chat_llm(prompt: str) -> str:
-    response = await chat_llm.ainvoke(prompt)
+async def invoke_chat_llm(messages) -> str:
+    response = await chat_llm.ainvoke(messages)
     return _extract_text(response)
 
 
