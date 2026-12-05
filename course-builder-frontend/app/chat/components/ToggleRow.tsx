@@ -1,4 +1,3 @@
-// app/chat/components/ToggleRow.tsx
 "use client";
 
 interface ToggleRowProps {
@@ -15,19 +14,19 @@ export default function ToggleRow({
   onChange,
 }: ToggleRowProps) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-emerald-500/20 bg-slate-950/60 px-3 py-2.5">
-      <span className="text-xs text-slate-200">{label}</span>
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-[#2A2925] bg-[#111110] px-3.5 py-2.5">
+      <span className="text-xs font-medium text-[#D6D1C7]">{label}</span>
 
-      <div className="flex gap-2">
+      <div className="flex gap-1.5 shrink-0">
         <button
           type="button"
           disabled={disabled}
           onClick={() => onChange(true)}
-          className={`rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-wide transition
+          className={`rounded-lg px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide transition border
             ${
               value === true
-                ? "bg-emerald-500 text-slate-900"
-                : "bg-slate-900 text-emerald-100/80 border border-emerald-500/20 hover:bg-slate-800"
+                ? "bg-[#24CFA6] border-[#24CFA6] text-[#111110]"
+                : "bg-[#1A1A17] text-[#9E9A90] border-[#2A2925] hover:border-[#4A473F] hover:text-[#F3EFE6]"
             }
             disabled:opacity-40 disabled:cursor-not-allowed`}
         >
@@ -37,11 +36,11 @@ export default function ToggleRow({
           type="button"
           disabled={disabled}
           onClick={() => onChange(false)}
-          className={`rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-wide transition
+          className={`rounded-lg px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide transition border
             ${
               value === false
-                ? "bg-rose-500 text-white"
-                : "bg-slate-900 text-rose-100/80 border border-rose-500/20 hover:bg-slate-800"
+                ? "bg-[#E8C547] border-[#E8C547] text-[#111110]"
+                : "bg-[#1A1A17] text-[#9E9A90] border-[#2A2925] hover:border-[#4A473F] hover:text-[#F3EFE6]"
             }
             disabled:opacity-40 disabled:cursor-not-allowed`}
         >

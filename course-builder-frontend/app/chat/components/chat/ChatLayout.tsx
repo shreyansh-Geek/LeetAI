@@ -1,9 +1,8 @@
-// app/chat/components/chat/ChatLayout.tsx
 "use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, LogOut, RotateCcw } from "lucide-react";
+import { BookOpen, LogOut, RotateCcw, Terminal } from "lucide-react";
 
 import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
@@ -16,8 +15,20 @@ export default function ChatLayout() {
   const router = useRouter();
   const showFinalModal = useChatStore((s) => s.showFinalModal);
   const resetChat = useChatStore((s) => s.resetChat);
+  const profile = useProfileStore((s) => s.profile);
   const resetProfile = useProfileStore((s) => s.reset);
   const logout = useAuthStore((s) => s.logout);
+
+  const completedStages = [
+    Boolean(profile.topic),
+    Boolean(profile.skillLevel),
+    Boolean(profile.goalType),
+    Boolean(profile.hoursPerDay && profile.daysPerWeek && profile.durationPreference),
+    Boolean(profile.learningStyle && profile.videoLength),
+    Boolean(profile.favoriteChannels || profile.avoidChannels),
+    Boolean(profile.language && profile.needsSubtitles !== null),
+    Boolean(profile.motivation && profile.structurePreference),
+  ].filter(Boolean).length;
 
   function handleReset() {
     resetChat();
@@ -30,74 +41,49 @@ export default function ChatLayout() {
   }
 
   return (
-    <div
-      className="relative flex min-h-screen flex-col text-slate-100"
-      style={{
-        background:
-          "radial-gradient(circle at top, #020b09 0%, #000000 45%, #000000 100%)",
-      }}
-    >
-      {/* TOP CENTER MINT GLOW */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-[-140px] h-[320px] opacity-[0.45]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, rgba(36,207,166,0.38), transparent 65%)",
-          filter: "blur(26px)",
-        }}
-      />
-
-      {/* LEFT MID-SIDE ASSISTANT MINT GLOW */}
-      <div
-        className="pointer-events-none absolute left-[-120px] top-[260px] w-[420px] h-[420px] opacity-[0.22]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, rgba(36,207,166,0.28), transparent 75%)",
-          filter: "blur(50px)",
-        }}
-      />
-
-      {/* BOTTOM DARKENING VIGNETTE */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[180px] opacity-[0.4]"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 100%, rgba(0,0,0,0.85), transparent 70%)",
-        }}
-      />
-
+    <div className="relative flex min-h-screen flex-col bg-[#0E0E0D] bg-grid-subtle text-[#F3EFE6]">
       {/* HEADER */}
-      <header
-        className="z-10 border-b border-white/10 px-6 py-4 md:px-10"
-        style={{
-          backdropFilter: "blur(18px)",
-          background: "rgba(0,0,0,0.45)",
-        }}
-      >
+      <header className="sticky top-0 z-20 border-b border-[#2A2925] bg-[#0E0E0D]/90 backdrop-blur-md px-4 sm:px-8 py-3.5">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div className="text-left">
-            <h1 className="text-xl md:text-2xl font-semibold tracking-tight">
-              LeetAI · Course Architect
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-300">
-              Conversational onboarding → Structured profile →{" "}
-              <span className="text-[#24CFA6]">Personalized roadmap</span>
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/my-courses"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#24CFA6]/40 hover:text-[#24CFA6] transition"
+              className="w-8 h-8 rounded-lg bg-[#E8C547] border border-black flex items-center justify-center shadow-[2px_2px_0px_#2A2925] shrink-0"
+              title="LeetAI"
             >
-              <BookOpen className="h-3.5 w-3.5" />
+              <Terminal className="w-4 h-4 text-[#111110] stroke-[2.5]" />
+            </Link>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-[#F3EFE6] truncate">
+                  LeetAI · Course Architect
+                </h1>
+                <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#24CFA6]/30 bg-[#14221E] px-2.5 py-0.5 font-mono text-[10px] text-[#24CFA6]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#24CFA6]" />
+                  PROFILE {completedStages}/8
+                </span>
+              </div>
+              <p className="text-[11px] text-[#9E9A90] truncate hidden sm:block">
+                Conversational onboarding → Structured profile →{" "}
+                <span className="text-[#E8C547]">Personalized roadmap</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/my-courses"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A2925] bg-[#161614] px-3 py-1.5 text-xs font-medium text-[#F3EFE6] hover:border-[#E8C547]/60 hover:text-[#E8C547] transition"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#24CFA6]" />
               <span className="hidden sm:inline">My Courses</span>
             </Link>
 
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-white/25 hover:text-white transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A2925] bg-[#161614] px-3 py-1.5 text-xs font-medium text-[#A19D94] hover:border-[#4A473F] hover:text-[#F3EFE6] transition"
               title="Start a fresh chat"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -107,7 +93,7 @@ export default function ChatLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-red-500/40 hover:text-red-400 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A2925] bg-[#161614] px-3 py-1.5 text-xs font-medium text-[#A19D94] hover:border-red-500/40 hover:text-red-300 transition"
               title="Log out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -118,20 +104,21 @@ export default function ChatLayout() {
       </header>
 
       {/* MAIN CHAT AREA */}
-      <main className="flex flex-1 justify-center">
-        <div className="flex w-full max-w-4xl flex-col px-4 md:px-6 lg:px-0">
+      <main className="flex flex-1 justify-center overflow-hidden">
+        <div className="flex w-full max-w-3xl flex-col px-4 md:px-6">
           <section
             id="chat-scroll"
-            className="flex-1 overflow-y-auto py-8 md:py-10 space-y-8"
+            className="flex-1 overflow-y-auto py-8 space-y-6"
           >
             <MessageList />
           </section>
 
-          <section className="pb-6 md:pb-10">
+          <section className="pb-6 pt-2">
             <ChatInput />
           </section>
         </div>
       </main>
+
       {showFinalModal && <FinalConfirmationCard />}
     </div>
   );
