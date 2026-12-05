@@ -10,14 +10,14 @@ interface Props {
 export function ModuleVideoList({ videos }: Props) {
   if (!videos || videos.length === 0) {
     return (
-      <p className="text-gray-500 text-sm">
-        No videos found for this module.
-      </p>
+      <div className="rounded-xl border border-dashed border-[#2A2925] bg-[#111110] p-4 text-xs text-[#8E8A80]">
+        No videos assigned to this module.
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       {videos.map((video, i) => (
         <VideoItem key={i} video={video} index={i + 1} />
       ))}

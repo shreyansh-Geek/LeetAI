@@ -1,7 +1,7 @@
-// app/chat/components/chat/ChatInput.tsx
 "use client";
 
 import { useState } from "react";
+import { Send } from "lucide-react";
 import { useChatStore } from "../../store/useChatStore";
 
 export default function ChatInput() {
@@ -21,19 +21,7 @@ export default function ChatInput() {
 
   return (
     <div className="flex justify-center w-full">
-      <div
-        className="
-          flex w-full max-w-3xl items-center gap-3 rounded-2xl px-4 py-3
-          border border-[#24CFA6]/45
-          bg-black/65 backdrop-blur-xl
-          shadow-[0_0_30px_rgba(0,0,0,0.9)]
-          transition-all duration-200
-        "
-        style={{
-          boxShadow:
-            "0 0 30px rgba(0,0,0,0.9), 0 0 32px rgba(36,207,166,0.16)",
-        }}
-      >
+      <div className="flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 border border-[#2A2925] bg-[#161614] shadow-[0_12px_32px_rgba(0,0,0,0.6)] focus-within:border-[#E8C547]/70 transition-all">
         <input
           disabled={locked}
           value={text}
@@ -42,28 +30,20 @@ export default function ChatInput() {
           placeholder={
             locked
               ? "Complete the card above to continue…"
-              : "Describe your goals or ask anything…"
+              : "Describe your learning goal, timeline, or level…"
           }
-          className="
-            flex-1 bg-transparent text-sm text-slate-100
-            placeholder:text-slate-400/70
-            outline-none
-          "
+          className="flex-1 bg-transparent text-sm text-[#F3EFE6] placeholder:text-[#6F6C64] outline-none disabled:opacity-50"
         />
 
+        <span className="hidden sm:inline-flex kbd-pill">Enter ↵</span>
+
         <button
-          disabled={locked}
+          disabled={locked || !text.trim()}
           onClick={handleSend}
-          className="
-            rounded-xl px-4 py-2 text-sm font-semibold
-            bg-[#24CFA6] text-black
-            hover:bg-[#20b796]
-            transition
-            shadow-[0_8px_20px_rgba(0,0,0,0.7)]
-            disabled:opacity-40 disabled:cursor-not-allowed
-          "
+          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold bg-[#E8C547] text-[#111110] border border-black shadow-[2px_2px_0px_#2A2925] hover:bg-[#f0cf5a] transition disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
         >
           Send
+          <Send className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

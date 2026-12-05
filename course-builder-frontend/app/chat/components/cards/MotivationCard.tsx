@@ -32,20 +32,18 @@ export default function MotivationCard() {
   }
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6 space-y-5
-        bg-[#050808]/70 border border-[#24CFA6]/20 
-        backdrop-blur-xl shadow-[0_0_24px_rgba(36,207,166,0.12)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6]">
-        Motivation & Learning Structure
-      </h3>
-
-      {/* Motivation */}
+    <div className="tactile-card rounded-2xl p-6 space-y-5">
       <div>
-        <label className="block text-xs text-slate-300 mb-1">
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+          PREFERENCE // PACE
+        </span>
+        <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+          Motivation &amp; Learning Structure
+        </h3>
+      </div>
+
+      <div>
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-1.5">
           Motivation (1–10)
         </label>
         <input
@@ -54,36 +52,27 @@ export default function MotivationCard() {
           max={10}
           value={mot}
           onChange={(e) => setMot(e.target.value)}
-          placeholder="e.g. 7"
-          className="
-            w-full px-3 py-2 rounded-lg text-sm text-slate-100
-            bg-[#0a0f0e]/70 border border-[#24CFA6]/25
-            outline-none placeholder:text-slate-400/60
-            focus:border-[#24CFA6]/40 focus:shadow-[0_0_12px_rgba(36,207,166,0.25)]
-          "
+          placeholder="e.g. 8"
+          className="w-full px-3.5 py-2.5 rounded-xl text-sm text-[#F3EFE6] bg-[#111110] border border-[#2A2925] outline-none placeholder:text-[#6F6C64] focus:border-[#E8C547]"
         />
       </div>
 
-      {/* Structure Preference */}
       <div>
-        <label className="block text-xs text-slate-300 mb-1">
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-2">
           Preferred learning structure
         </label>
 
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {["strict", "flexible"].map((opt) => (
             <button
               key={opt}
               disabled={isSubmitting}
               onClick={() => setStructure(opt as StructurePreference)}
-              className={`
-                px-3 py-2 text-xs rounded-lg border transition
-                ${
-                  structure === opt
-                    ? "bg-[#24CFA6]/90 text-black border-[#24CFA6]/70 shadow-[0_0_15px_rgba(36,207,166,0.35)]"
-                    : "bg-[#0a0f0e]/70 border-[#24CFA6]/25 text-slate-200 hover:bg-[#0f1a18]"
-                }
-              `}
+              className={`px-3.5 py-2.5 text-xs font-medium rounded-xl border transition ${
+                structure === opt
+                  ? "bg-[#E8C547] text-[#111110] border-black font-bold shadow-[2px_2px_0px_#2A2925]"
+                  : "bg-[#111110] border-[#2A2925] text-[#D6D1C7] hover:border-[#4A473F]"
+              }`}
             >
               {opt === "strict" ? "Strict / disciplined" : "Flexible / relaxed"}
             </button>
@@ -94,10 +83,7 @@ export default function MotivationCard() {
       <button
         onClick={trySubmit}
         disabled={!allFilled() || isSubmitting}
-        className="
-          w-full py-3 mt-4 rounded-xl font-semibold text-black transition
-          bg-[#24CFA6] hover:bg-[#24CFA6]/90 disabled:opacity-50 disabled:cursor-not-allowed
-        "
+        className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#E8C547] text-[#111110] border border-black shadow-[3px_3px_0px_#2A2925] hover:bg-[#f0cf5a] transition disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
       >
         {isSubmitting ? "Saving..." : "Continue"}
       </button>

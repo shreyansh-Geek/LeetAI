@@ -37,77 +37,78 @@ export default function TimeAvailabilityCard() {
   }
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6 space-y-6
-        bg-[#050808]/70 border border-[#24CFA6]/20
-        backdrop-blur-xl shadow-[0_0_24px_rgba(36,207,166,0.12)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6]">
-        How much time can you commit?
-      </h3>
-
-      {/* Hours & Days */}
-      <div className="grid md:grid-cols-2 gap-3">
-        <input
-          type="number"
-          placeholder="Hours per day"
-          value={hours}
-          onChange={(e) => setHours(e.target.value)}
-          className="
-            bg-[#0a0f0e]/70 border border-[#24CFA6]/25 rounded-xl px-3 py-2 
-            text-sm text-slate-200 outline-none
-            focus:border-[#24CFA6]
-          "
-        />
-
-        <input
-          type="number"
-          placeholder="Days per week"
-          value={days}
-          onChange={(e) => setDays(e.target.value)}
-          className="
-            bg-[#0a0f0e]/70 border border-[#24CFA6]/25 rounded-xl px-3 py-2 
-            text-sm text-slate-200 outline-none
-            focus:border-[#24CFA6]
-          "
-        />
+    <div className="tactile-card rounded-2xl p-6 space-y-5">
+      <div>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+          PREFERENCE // SCHEDULE
+        </span>
+        <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+          How much time can you commit?
+        </h3>
       </div>
 
-      <h4 className="text-xs text-slate-300">Preferred overall duration</h4>
+      <div className="grid md:grid-cols-2 gap-3">
+        <div>
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-[#9E9A90] mb-1">
+            Hours per day
+          </label>
+          <input
+            type="number"
+            min={1}
+            max={16}
+            placeholder="e.g. 2"
+            value={hours}
+            onChange={(e) => setHours(e.target.value)}
+            className="w-full bg-[#111110] border border-[#2A2925] rounded-xl px-3.5 py-2.5 text-sm text-[#F3EFE6] placeholder:text-[#6F6C64] outline-none focus:border-[#E8C547]"
+          />
+        </div>
 
-      {/* Duration Buttons */}
-      <div className="grid gap-2">
-        {durationOptions.map((opt) => {
-          const active = duration === opt;
-          return (
-            <button
-              key={opt}
-              disabled={isSubmitting}
-              onClick={() => setDuration(opt)}
-              className={`
-                rounded-xl px-4 py-2 text-left text-sm transition
-                ${
+        <div>
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-[#9E9A90] mb-1">
+            Days per week
+          </label>
+          <input
+            type="number"
+            min={1}
+            max={7}
+            placeholder="e.g. 5"
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+            className="w-full bg-[#111110] border border-[#2A2925] rounded-xl px-3.5 py-2.5 text-sm text-[#F3EFE6] placeholder:text-[#6F6C64] outline-none focus:border-[#E8C547]"
+          />
+        </div>
+      </div>
+
+      <div>
+        <h4 className="font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-2">
+          Preferred overall duration
+        </h4>
+
+        <div className="grid sm:grid-cols-2 gap-2.5">
+          {durationOptions.map((opt) => {
+            const active = duration === opt;
+            return (
+              <button
+                key={opt}
+                disabled={isSubmitting}
+                onClick={() => setDuration(opt)}
+                className={`rounded-xl px-4 py-2.5 text-left text-xs font-medium transition border ${
                   active
-                    ? "bg-[#24CFA6]/90 border-[#24CFA6] text-black shadow-[0_0_12px_rgba(36,207,166,0.35)]"
-                    : "bg-[#0a0f0e]/70 border border-[#24CFA6]/25 text-slate-200 hover:bg-[#0f1a18]"
-                }
-              `}
-            >
-              {opt}
-            </button>
-          );
-        })}
+                    ? "bg-[#E8C547] border-black text-[#111110] font-bold shadow-[2px_2px_0px_#2A2925]"
+                    : "bg-[#111110] border-[#2A2925] text-[#D6D1C7] hover:border-[#4A473F]"
+                }`}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <button
         onClick={trySubmit}
         disabled={!allFilled() || isSubmitting}
-        className="
-          w-full py-3 mt-4 rounded-xl font-semibold text-black transition
-          bg-[#24CFA6] hover:bg-[#24CFA6]/90 disabled:opacity-50 disabled:cursor-not-allowed
-        "
+        className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#E8C547] text-[#111110] border border-black shadow-[3px_3px_0px_#2A2925] hover:bg-[#f0cf5a] transition disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
       >
         {isSubmitting ? "Saving..." : "Continue"}
       </button>

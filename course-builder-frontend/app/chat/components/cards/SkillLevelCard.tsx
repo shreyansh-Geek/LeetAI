@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useChatStore } from "../../store/useChatStore";
 import { SkillLevel } from "../../types/profile";
-
 import { useProfileStore } from "../../store/useProfileStore";
 
 export default function SkillLevelCard() {
@@ -22,7 +21,7 @@ export default function SkillLevelCard() {
     {
       label: "Beginner",
       value: "beginner",
-      description: "Know basics but not confident.",
+      description: "Know basics but not confident yet.",
     },
     {
       label: "Intermediate",
@@ -32,7 +31,7 @@ export default function SkillLevelCard() {
     {
       label: "Advanced",
       value: "advanced",
-      description: "Strong problem-solving, want depth.",
+      description: "Strong foundation, looking for depth.",
     },
   ];
 
@@ -44,34 +43,30 @@ export default function SkillLevelCard() {
   }
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6
-        bg-[#050808]/70 border border-[#24CFA6]/20 
-        backdrop-blur-xl shadow-[0_0_24px_rgba(36,207,166,0.12)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6] mb-3">
-        Where are you right now with {topic}?
-      </h3>
+    <div className="tactile-card rounded-2xl p-6 space-y-4">
+      <div>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+          PREFERENCE // SKILL LEVEL
+        </span>
+        <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+          Where are you right now with {topic}?
+        </h3>
+      </div>
 
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid md:grid-cols-2 gap-3">
         {options.map((opt) => (
           <button
             key={opt.value}
             disabled={submitted}
             onClick={() => handleSelect(opt.value as SkillLevel)}
-            className={`
-              text-left px-4 py-3 rounded-xl border transition
-              ${
-                submitted
-                  ? "bg-black/40 border-[#24CFA6]/10 text-slate-500 cursor-not-allowed"
-                  : "bg-[#0a0f0e]/70 border-[#24CFA6]/25 text-slate-200 hover:bg-[#0f1a18]"
-              }
-            `}
+            className={`text-left px-4 py-3.5 rounded-xl border transition-all ${
+              submitted
+                ? "bg-[#111110] border-[#2A2925] text-[#6F6C64] cursor-not-allowed"
+                : "bg-[#111110] border-[#2A2925] text-[#F3EFE6] hover:border-[#E8C547] hover:bg-[#1C1C18]"
+            }`}
           >
-            <div className="font-medium">{opt.label}</div>
-            <div className="text-xs mt-1 text-slate-400">{opt.description}</div>
+            <div className="text-sm font-semibold">{opt.label}</div>
+            <div className="text-xs mt-1 text-[#9E9A90]">{opt.description}</div>
           </button>
         ))}
       </div>

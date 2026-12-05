@@ -15,7 +15,6 @@ export default function YouTubePrefsCard() {
     if (isSubmitting) return;
     setIsSubmitting(true);
 
-    // If left empty, set to "None" so the backend LLM loop breaks and recognizes them as complete
     updatePending("favoriteChannels", fav.trim() || "None");
     updatePending("avoidChannels", avoid.trim() || "None");
 
@@ -24,59 +23,46 @@ export default function YouTubePrefsCard() {
   }
 
   return (
-    <div
-      className="
-        animate-cardRise rounded-2xl p-6 space-y-6
-        bg-[#050808]/70 border border-[#24CFA6]/20
-        backdrop-blur-xl shadow-[0_0_24px_rgba(36,207,166,0.12)]
-      "
-    >
-      <h3 className="text-sm font-semibold text-[#24CFA6]">
-        YouTube Preferences
-      </h3>
-
-      {/* Favorite Channels */}
+    <div className="tactile-card rounded-2xl p-6 space-y-5">
       <div>
-        <label className="text-xs text-slate-300 mb-1 block">Favorite channels (optional)</label>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+          PREFERENCE // CHANNELS
+        </span>
+        <h3 className="font-display text-base font-bold text-[#F3EFE6] mt-0.5">
+          YouTube Preferences
+        </h3>
+      </div>
+
+      <div>
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-1.5">
+          Favorite channels (optional)
+        </label>
         <input
           value={fav}
           onChange={(e) => setFav(e.target.value)}
           placeholder="e.g., Hitesh Choudhary, Fireship"
-          className="
-            w-full bg-[#0a0f0e]/70 border border-[#24CFA6]/25 rounded-xl
-            px-3 py-2 text-sm text-slate-200 outline-none
-            focus:border-[#24CFA6]
-          "
+          className="w-full bg-[#111110] border border-[#2A2925] rounded-xl px-3.5 py-2.5 text-sm text-[#F3EFE6] placeholder:text-[#6F6C64] outline-none focus:border-[#E8C547]"
         />
       </div>
 
-      {/* Avoid Channels */}
       <div>
-        <label className="text-xs text-slate-300 mb-1 block">Channels to avoid (optional)</label>
+        <label className="block font-mono text-[11px] uppercase tracking-wider text-[#9E9A90] mb-1.5">
+          Channels to avoid (optional)
+        </label>
         <input
           value={avoid}
           onChange={(e) => setAvoid(e.target.value)}
           placeholder="e.g., long unstructured tutorials"
-          className="
-            w-full bg-[#0a0f0e]/70 border border-[#24CFA6]/25 rounded-xl
-            px-3 py-2 text-sm text-slate-200 outline-none
-            focus:border-[#24CFA6]
-          "
+          className="w-full bg-[#111110] border border-[#2A2925] rounded-xl px-3.5 py-2.5 text-sm text-[#F3EFE6] placeholder:text-[#6F6C64] outline-none focus:border-[#E8C547]"
         />
       </div>
 
       <button
         onClick={saveAll}
         disabled={isSubmitting}
-        className="
-          w-full py-2 rounded-xl text-sm
-          bg-[#24CFA6] text-black font-medium
-          hover:bg-[#1fb893] transition
-          shadow-[0_0_18px_rgba(36,207,166,0.25)]
-          disabled:opacity-40
-        "
+        className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#E8C547] text-[#111110] border border-black shadow-[3px_3px_0px_#2A2925] hover:bg-[#f0cf5a] transition disabled:opacity-40"
       >
-        Save YouTube Preferences
+        {isSubmitting ? "Saving..." : "Save YouTube Preferences"}
       </button>
     </div>
   );
