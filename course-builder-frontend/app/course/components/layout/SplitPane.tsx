@@ -12,19 +12,22 @@ export function SplitPane({ left, right }: SplitPaneProps) {
   const { sidebarOpen } = useCourseStore();
 
   return (
-    <div className="w-full h-screen flex overflow-hidden bg-[#0d0d0d] text-white">
-
+    <div className="w-full h-screen flex flex-col md:flex-row overflow-hidden bg-[#0E0E0D] text-[#F3EFE6]">
       {/* LEFT PANE */}
-      <div
-        className={`transition-all duration-300
-          ${sidebarOpen ? "w-[28%] max-w-[360px]" : "w-0"} 
-          border-r border-white/10 bg-black/40 backdrop-blur-xl flex flex-col`}
-      >
-        {sidebarOpen && left}
-      </div>
+      {left && (
+        <div
+          className={`transition-all duration-300 shrink-0 overflow-hidden ${
+            sidebarOpen
+              ? "max-h-60 md:max-h-none md:w-[300px] lg:w-[330px] border-b md:border-b-0 md:border-r border-[#2A2925]"
+              : "h-0 md:h-auto md:w-0 border-none"
+          } bg-[#121210] flex flex-col`}
+        >
+          {sidebarOpen && left}
+        </div>
+      )}
 
       {/* RIGHT PANE */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
         {right}
       </div>
     </div>

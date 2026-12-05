@@ -2,28 +2,29 @@
 
 import { useMemo, useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { Check, Loader2 } from "lucide-react";
 import { useCourseBuildStore } from "../../store/useCourseBuildStore";
 
 const stepList = [
   {
     key: "planning",
     title: "Planning your roadmap",
-    desc: "Designing modules tailored to your goals…",
+    desc: "Designing modules and learning outcomes tailored to your goals…",
   },
   {
     key: "youtube",
     title: "Fetching videos",
-    desc: "Searching high-quality, relevant content…",
+    desc: "Searching YouTube Data API v3 for targeted tutorials…",
   },
   {
     key: "ranking",
     title: "Ranking & scoring",
-    desc: "Matching content to your preferences…",
+    desc: "Matching relevance, duration fit, and channel preferences…",
   },
   {
     key: "finalizing",
     title: "Finalizing course",
-    desc: "Polishing the roadmap and assembling results…",
+    desc: "Assembling modules, descriptions, and global playlist…",
   },
   {
     key: "indexing",
@@ -32,144 +33,132 @@ const stepList = [
   },
 ];
 
-// Map steps → progress ranges for smooth animation
 const progressRanges: Record<string, [number, number]> = {
-  planning: [0, 20],
-  planning_complete: [20, 25],
-  youtube: [25, 50],
-  youtube_complete: [50, 55],
-  ranking: [55, 70],
-  finalizing: [70, 88],
+  planning: [5, 22],
+  planning_complete: [22, 28],
+  youtube: [28, 52],
+  youtube_complete: [52, 58],
+  ranking: [58, 72],
+  finalizing: [72, 88],
   indexing: [88, 97],
   success: [100, 100],
 };
 
 export function LoadingState() {
   const status = useCourseBuildStore((s) => s.status);
-  const [smooth, setSmooth] = useState(0);
+  const [smooth, setSmooth] = useState(5);
 
-  // map SSE step → correct index
   const normalizedStatus =
-  status === "planning_complete"
-    ? "planning"
-    : status === "youtube_complete"
-    ? "youtube"
-    : status;
-const stepIndex = useMemo(() => {
-  return Math.max(0, stepList.findIndex((s) => s.key === normalizedStatus));
-}, [normalizedStatus]);
+    status === "planning_complete"
+      ? "planning"
+      : status === "youtube_complete"
+      ? "youtube"
+      : status;
 
-  // animate progress continuously inside step range
+  const stepIndex = useMemo(() => {
+    const idx = stepList.findIndex((s) => s.key === normalizedStatus);
+    return idx >= 0 ? idx : 0;
+  }, [normalizedStatus]);
+
   useEffect(() => {
-    // If status is still "loading" globally but we expect "planning" as first SSE payload, default to generic loading index 0.
     const curKey = status === "loading" ? "planning" : status;
-    const [min, max] = progressRanges[curKey] || [0, 0];
+    const [min, max] = progressRanges[curKey] || [5, 18];
 
     const interval = setInterval(() => {
       setSmooth((p) => {
         if (p < min) return min;
-        if (p < max) return p + 0.5; // smooth movement
-        return p; // stop at step ceiling
+        if (p < max) return p + 0.5;
+        return p;
       });
     }, 60);
 
     return () => clearInterval(interval);
   }, [status]);
 
-  const activeStep = stepList[stepIndex];
-  const progress = Math.min(smooth, 100);
+  const progress = Math.min(Math.round(smooth), 100);
 
   return (
-    <div className="h-full flex items-center justify-center px-4">
+    <div className="h-full min-h-screen flex items-center justify-center px-4 bg-[#0E0E0D] bg-grid-subtle">
       <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="
-          w-full max-w-xl
-          bg-[#0A0A0A]/70 backdrop-blur-xl
-          border border-[#1f1f1f]
-          rounded-2xl p-8 shadow-2xl
-          relative overflow-hidden
-        "
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="w-full max-w-xl tactile-card rounded-2xl p-7 sm:p-8"
       >
-        {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#24CFA6]/10 to-transparent pointer-events-none" />
+        <div className="flex items-center justify-between mb-2">
+          <span className="font-mono text-[10px] uppercase tracking-widest text-[#E8C547]">
+            SSE STREAM // COURSE ARCHITECT
+          </span>
+          <span className="font-mono text-xs font-bold text-[#24CFA6]">
+            {progress}%
+          </span>
+        </div>
 
-        {/* Header */}
-        <h2 className="text-2xl font-bold text-[#24CFA6]">
+        <h2 className="font-display text-2xl font-bold text-[#F3EFE6]">
           Building your course…
         </h2>
-
-        {/* AI "thinking" dots */}
-        <p className="text-gray-400 text-sm mt-1 flex items-center gap-2">
-          AI is assembling your personalized roadmap
-          <motion.span
-            animate={{ opacity: [0.2, 1, 0.2] }}
-            transition={{ repeat: Infinity, duration: 1.2 }}
-            className="text-[#24CFA6]"
-          >
-            ● ● ●
-          </motion.span>
+        <p className="text-[#9E9A90] text-xs mt-1">
+          Streaming live progress from FastAPI, Gemini, YouTube API &amp; Qdrant.
         </p>
 
         {/* Progress Bar */}
-        <div className="w-full mt-6 h-2 rounded-full bg-[#1b1b1b] overflow-hidden">
+        <div className="w-full mt-5 h-2 rounded-full bg-[#111110] border border-[#2A2925] overflow-hidden">
           <motion.div
             animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.25 }}
-            className="h-full bg-[#24CFA6] rounded-full shadow-[0_0_10px_#24CFA6]"
+            transition={{ duration: 0.2 }}
+            className="h-full bg-[#E8C547] rounded-full"
           />
         </div>
 
         {/* Steps */}
-        <div className="mt-8 space-y-4">
+        <div className="mt-7 space-y-3.5">
           {stepList.map((step, idx) => {
             const active = idx === stepIndex;
             const done = idx < stepIndex;
 
             return (
-              <motion.div
+              <div
                 key={step.key}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.07 }}
-                className="flex items-start gap-3"
+                className={`flex items-start gap-3 rounded-xl px-3.5 py-2.5 border transition ${
+                  active
+                    ? "bg-[#1C1C19] border-[#E8C547]/60"
+                    : done
+                    ? "bg-[#111110] border-[#24CFA6]/30"
+                    : "bg-[#111110]/50 border-[#2A2925]/60 opacity-60"
+                }`}
               >
-                <div
-                  className={`
-                    mt-1 w-3 h-3 rounded-full transition-all
-                    ${
-                      done
-                        ? "bg-[#24CFA6]"
-                        : active
-                        ? "bg-[#24CFA6]/80 animate-pulse"
-                        : "bg-gray-600"
-                    }
-                  `}
-                />
+                <div className="mt-0.5 shrink-0">
+                  {done ? (
+                    <div className="w-4 h-4 rounded-full bg-[#24CFA6] flex items-center justify-center">
+                      <Check className="w-2.5 h-2.5 text-[#111110] stroke-[3]" />
+                    </div>
+                  ) : active ? (
+                    <Loader2 className="w-4 h-4 text-[#E8C547] animate-spin" />
+                  ) : (
+                    <div className="w-4 h-4 rounded-full border border-[#4A473F]" />
+                  )}
+                </div>
 
                 <div>
                   <p
-                    className={`text-sm font-medium ${
-                      active ? "text-white" : "text-gray-300"
+                    className={`text-xs font-semibold ${
+                      active
+                        ? "text-[#E8C547]"
+                        : done
+                        ? "text-[#24CFA6]"
+                        : "text-[#9E9A90]"
                     }`}
                   >
                     {step.title}
                   </p>
-                  <p className="text-xs text-gray-500">{step.desc}</p>
+                  <p className="text-[11px] text-[#8E8A80] mt-0.5">
+                    {step.desc}
+                  </p>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
-
-        {/* Pulsing bottom highlight */}
-        <motion.div
-          className="absolute bottom-0 left-0 w-full h-1 bg-[#24CFA6]/40"
-          animate={{ opacity: [0.3, 1, 0.3] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-        />
       </motion.div>
     </div>
   );

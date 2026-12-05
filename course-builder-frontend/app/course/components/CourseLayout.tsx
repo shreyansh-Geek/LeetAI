@@ -34,9 +34,9 @@ export function CourseLayout() {
     leftPane = <CourseSidebar />;
 
     rightPane = (
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full min-h-0">
         <CourseHeader />
-        <div className="flex-1 overflow-y-auto custom-scroll-sm">
+        <div className="flex-1 overflow-y-auto custom-scroll-sm bg-[#0E0E0D] bg-grid-subtle">
           <CourseViewer />
         </div>
         <TutorDrawer />
@@ -44,7 +44,7 @@ export function CourseLayout() {
     );
   } else {
     rightPane = (
-      <div className="p-6 text-gray-400 text-sm">
+      <div className="p-8 text-[#9E9A90] text-sm">
         Your course will appear here once you start building.
       </div>
     );
